@@ -134,4 +134,13 @@ function tgl(i){ok[i]=ok[i]?0:1;draw()}
 function apply(){var a=ok.slice();T.forEach(function(t,i){t.s+=a[i]});(H[sec]=H[sec]||[])[qi]=a;qi++;P[sec]=qi;resetQ();if(qi>=qs.length)done[sec]=1;draw()}
 function back(){qi--;(H[sec][qi]||[]).forEach(function(v,i){T[i].s-=v});H[sec][qi]=null;P[sec]=qi;delete done[sec];resetQ();draw()}
 draw();
-</script></body></html>
+</script>
+<!-- 懸浮回首頁按鈕 -->
+<a href="https://liyiching0109.github.io/junior-learning/index.html"
+   style="position: fixed; top: 16px; left: 16px; z-index: 9999; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background-color: rgba(255, 255, 255, 0.92); color: #3D3B38; border: 1px solid #E2DDD5; border-radius: 9999px; font-family: 'Noto Sans TC', sans-serif; font-size: 14px; font-weight: 600; text-decoration: none; box-shadow: 0 4px 12px rgba(61, 59, 56, 0.12); backdrop-filter: blur(6px); transition: transform 0.2s ease, background-color 0.2s ease;"
+   onmouseover="this.style.backgroundColor='#FFFFFF'; this.style.transform='translateY(-1px)';"
+   onmouseout="this.style.backgroundColor='rgba(255, 255, 255, 0.92)'; this.style.transform='translateY(0)';">
+  <span>←</span>
+  <span>回首頁</span>
+</a>
+</body></html>
