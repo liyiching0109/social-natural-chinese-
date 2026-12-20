@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>自然科搶答賽｜八上第5～6章</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f1e7;--card:#fffdf8;--ink:#2a2620;--mute:#7a7266;--line:#ddd3c0;--h:#b4532a;--g:#2a7f62;--c:#2b5fa8;--ok:#2e8b4f;--no:#c0392b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1a17;--card:#26231f;--ink:#f1eadb;--mute:#a69d8c;--line:#3b362e;--h:#e0845a;--g:#4fb48f;--c:#6e9be0;--ok:#5cc383;--no:#ef7a6c}}
+:root[data-theme="dark"]{--bg:#1c1a17;--card:#26231f;--ink:#f1eadb;--mute:#a69d8c;--line:#3b362e;--h:#e0845a;--g:#4fb48f;--c:#6e9be0;--ok:#5cc383;--no:#ef7a6c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+.w{max-width:960px;margin:0 auto;padding:16px}
+h1{font:900 clamp(24px,5vw,38px)/1.2 "Noto Serif TC",serif;margin:8px 0 2px}
+.sub{color:var(--mute);margin:0 0 14px}
+.sb{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:18px}
+.tm{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
+.tm input{width:100%;border:0;background:none;color:var(--ink);font:700 15px inherit;text-align:center}
+.tm b{display:block;font:900 34px/1.1 "Noto Serif TC",serif}
+.tm:nth-child(1){border-top-color:#d9534f}.tm:nth-child(2){border-top-color:#e8a317}.tm:nth-child(3){border-top-color:#2a7f62}.tm:nth-child(4){border-top-color:#2b5fa8}
+.grp{margin:16px 0 6px;font:900 20px "Noto Serif TC",serif}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.tile{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;text-align:left;color:var(--ink);cursor:pointer;font:inherit}
+.tile small{color:var(--mute);display:block}
+.tile.done{opacity:.45}
+.tile:hover{border-color:var(--ink)}
+.q{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:20px}
+.tag{display:inline-block;color:#fff;border-radius:99px;padding:2px 12px;font-size:14px;font-weight:700}
+.big{font:600 clamp(20px,3.6vw,28px)/1.6 "Noto Serif TC",serif;margin:14px 0}
+.bl{display:inline-block;min-width:4em;border-bottom:3px solid var(--ink);text-align:center;color:var(--ok);font-weight:900}
+.hint{color:var(--mute);font-size:14px}
+button.b{background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:10px 18px;font:700 16px inherit;cursor:pointer;margin:6px 6px 0 0}
+button.b.alt{background:none;color:var(--ink);border:2px solid var(--line)}
+.mk{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.mk button{border:2px solid var(--line);background:none;color:var(--ink);border-radius:10px;padding:8px 12px;font:700 15px inherit;cursor:pointer}
+.mk button.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.op{padding:8px 12px;border:2px solid var(--line);border-radius:10px;margin:6px 0}
+.op.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.row{display:flex;align-items:center;gap:6px;margin:6px 0;flex-wrap:wrap}
+.row span{min-width:5em;font-weight:700}
+.row button{width:44px;height:40px;border:2px solid var(--line);background:none;color:var(--ink);border-radius:10px;font:900 16px inherit;cursor:pointer}
+.row button.on{background:var(--ink);color:var(--bg)}
+.row button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.row button.bad{background:var(--no);border-color:var(--no);color:#fff}
+.note{margin-top:12px;padding:10px 14px;border-left:5px solid var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+
+.bar{height:10px;background:var(--line);border-radius:6px;margin:10px 0 2px;overflow:hidden}.bar i{display:block;height:100%;background:var(--h);transition:width 1s linear}
+.nm{flex:1;min-width:0;padding:8px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.tm span{display:block;font-weight:700}
+button.op{display:block;width:100%;text-align:left;background:none;color:var(--ink);font:inherit;cursor:pointer}button.op:disabled{cursor:default}
+.bzb{min-width:110px;font-weight:900!important}.bzb:not(:disabled){background:var(--c)!important;color:#fff!important;border-color:var(--c)!important}
+.map{width:100%;max-width:440px;display:block;border-radius:10px;margin:8px 0}
+.row button.tg{width:auto;padding:0 12px;white-space:nowrap}.op{background:none}.nav{display:flex;gap:8px;margin-bottom:10px}button:disabled{opacity:.4;cursor:default}.rm{width:38px!important;height:38px!important;font-size:15px!important}</style>
+</head>
+<body>
+<div class="w">
+<h1>自然科搶答賽</h1>
+<p class="sub">翰林版 8上・第5～6章｜每小節 5 題填空＋5 題選擇・每題 25 秒・答對 +1 分</p>
+<div class="sb" id="sb"></div>
+<div id="main"></div>
+</div>
+<script>
+var C={'第5章 溫度與熱':'var(--h)','第6章 物質的基本結構':'var(--c)'},GR=Object.keys(C),D=[],MQ=[];
+function pz(s){var p=s.split('|');return p[0]=='f'?{k:'f',t:p[1],a:p[2]}:{k:'m',t:p[1],o:p[2].split(';'),c:+p[3],n:p[4]||'',s:+p[5]||0}}
+[['5-1 溫度與溫度計',['f|溫度是描述物體[]程度的物理量。|冷熱','f|溫度計是利用物質[]的特性製成的。|熱脹冷縮','f|攝氏溫標在1大氣壓下，水的沸點定為[]℃。|100','f|酒精溫度計具有低[]點的特性，可測低溫。|凝固','f|水銀溫度計具有高[]點的特性，測量範圍較廣。|沸','m|冬天校準的直尺，夏天量原子筆得12.3cm，實際長度為何？|大於12.3cm;小於12.3cm;等於12.3cm;不一定|0|直尺夏天膨脹、刻度變寬，量到的數字偏小。','m|欲測量約－10℃至85℃的液體，應選哪種液體製作溫度計？（水：0～100℃，水銀：－37～357℃，酒精：－114～78℃）|水;水銀;酒精;水銀和酒精|1|熔點要低於－10℃，沸點要高於85℃。','m|自製溫度計想讓每一格代表更小的溫度，應如何做？|使用較細的玻璃管;換成較不易膨脹的液體;瓶外液體裝少一點;改變泡入的水溫|0|玻璃管愈細，液面高度變化愈明顯。','m|攝氏溫標把水的凝固點與沸點之間平均劃分成幾等分？|10;50;100;180|2|','m|歷史上第一個制定的溫標是？|攝氏溫標;華氏溫標;凱氏溫標;絕對溫標|1|']],
+['5-2 熱量',['f|使1公克的水上升1℃所需的熱量為1[]（cal）。|卡','f|1000卡等於1[]，又稱大卡。|千卡','f|不同溫度的物體接觸，熱量由[]溫處流向低溫處。|高','f|兩物體溫度相同且不再改變的狀態稱為[]。|熱平衡','f|穩定熱源提供的熱量與加熱[]成正比。|時間','m|10g的水從1℃升到2℃，需吸收多少熱量？|1卡;10卡;100卡;20卡|1|H＝m×ΔT。','m|同一穩定熱源加熱質量m₁、m₂的水，時間相同，溫度變化為ΔT₁、ΔT₂，何者正確？|m₁×ΔT₁＝m₂×ΔT₂;m₁：m₂＝ΔT₁：ΔT₂;m₁×m₂＝ΔT₁×ΔT₂;m₁：ΔT₁＝m₂：ΔT₂|0|熱量相同時，質量×溫度變化相等。','m|10g、40g、70g的20℃水放在同一穩定熱源加熱5分鐘（未沸騰），哪一杯溫度最高？|10g;40g;70g;都相同|0|水量愈少，升溫愈多。','m|20g的10℃水與20g的50℃水混合，無熱量損失，平衡溫度最可能在哪個範圍？|0～10℃;10～50℃;50～80℃;80～100℃|1|平衡溫度介於最高與最低溫之間。','m|兩物體之間熱量的流動方向，由什麼決定？|溫度高傳向溫度低;質量大傳向質量小;體積大傳向體積小;密度大傳向密度小|0|']],
+['5-3 比熱',['f|使1公克的物質上升1℃所需的熱量，稱為該物質的[]。|比熱','f|水的比熱是[]卡／公克．℃。|1','f|比熱大的物質，溫度[]升降，所以難冷難熱。|不易','f|熱量公式：H＝m×[]×ΔT。|比熱','f|同一種純物質在相同狀態下，比熱[]（相同或不同）。|相同','m|質量相同的甲、乙兩物體，比熱比為2：1，吸收相同熱量後，升高的溫度比為何？|2：1;1：1;1：2;1：3|2|H＝mSΔT，S愈大ΔT愈小。|30','m|穩定熱源加熱100g的25℃水至85℃，相同時間加熱600g比熱0.5的液體，溫度上升多少℃？|10;20;30;40|1|熱量6000卡＝600×0.5×ΔT。|30','m|20g、100℃的鋁球（0.217）與銅球（0.093）分別放入等量20℃的水，何者水的平衡溫度較低？|鋁球;銅球;相同;無法得知|1|銅比熱小，放熱較少。','m|質量與起始溫度相同的水（1.0）、銅（0.093）、銀（0.056）、鉛（0.031），用穩定熱源加熱，哪一種最先到80℃？|水;銅;銀;鉛|3|比熱愈小，升溫愈快。','m|3公斤、100℃的鐵塊與2公斤、30℃的銅塊接觸，熱由鐵傳到銅，主要原因是？|鐵塊的溫度較高;鐵塊含熱較多;鐵塊質量較大;鐵塊比熱較大|0|熱量只看溫度高低。']],
+['5-4 熱對物質的影響',['f|大部分物質有[]的性質，以氣體最明顯。|熱脹冷縮','f|水在[]℃時密度最大、體積最小。|4','f|物質由固態變成液態稱為[]，需吸熱。|熔化','f|水蒸氣變成液態水稱為[]，需放熱。|凝結','f|水沸騰期間繼續加熱，溫度維持在[]℃。|100','m|熱脹冷縮最明顯的是哪一種狀態？|固態;液態;氣態;皆相同|2|氣體最明顯、液體次之、固體最不明顯。','m|冰在熔化期間持續加熱，溫度如何？|持續上升;維持0℃;逐漸下降;不一定|1|熱量用來改變狀態。','m|關於蒸發與沸騰，何者正確？|兩者都是液體汽化;蒸發只能在特定溫度;沸騰需放熱;蒸發是液體內部急劇汽化|0|','m|輸油管每隔一段距離彎成U字形，目的為何？|增加美觀;增加輸油速率;避免脹縮而破裂;增加油壓|2|','m|水從0℃加熱到4℃，體積與密度如何變化？|體積變小、密度變大;體積變大、密度變小;都不變;體積變大、密度變大|0|0～4℃水熱縮冷脹。']],
+['5-5 熱的傳播方式',['f|透過接觸將熱在物體間傳遞的方式稱為[]。|傳導','f|在液體或氣體中經由物質流動傳熱的方式稱為[]。|對流','f|不需介質就能傳熱的方式稱為[]。|輻射','f|太陽能熱水器的集熱板多為[]色，以增加吸收輻射熱。|深','f|冷氣機裝在高處、電暖器放地面，是利用[]原理。|對流','m|碰到裝熱湯的鍋子覺得燙，熱是經由什麼物質、以何種方式傳到手？|空氣、對流;鍋子、傳導;空氣、傳導;鍋子、對流|1|','m|南極地區為了減少身體輻射熱散失，應穿哪一種顏色的衣服？|黑色;白色;綠色;藍色|1|顏色淺較不易吸收及發出輻射。','m|廚具手把用木柄，是因為？|金屬比熱大;木柄比熱小;金屬不易傳導熱;木柄不易傳導熱|3|','m|焚化爐煙囪設在高處，主要原因是？|增加熱輻射;熱傳導較旺盛;熱對流較旺盛，廢氣不易積存;造景美觀|2|','m|超商熱飲紙杯外套厚紙板，主要減少哪一種熱傳播？|傳導;對流;輻射;反射|0|']],
+['6-1 元素與化合物',['f|無法再用化學方法分解的純物質稱為[]。|元素','f|由兩種以上元素以一定比例組成的純物質稱為[]。|化合物','f|元素符號取名稱的第一個字母，以[]寫表示。|大','f|中文元素名稱中，「金」部表示固態的[]。|金屬','f|汞、溴等液態元素的名稱，使用[]部。|水','m|下列何者不是元素？|鈉;氧;水;碳|2|','m|汞、銅、銀、溴、氫、氦、氯、硫、碳中，常溫常壓下氣態、液態、固態元素各有幾種？|3、1、5;3、5、1;5、2、2;3、2、4|3|氣：氫氦氯；液：汞溴；固：銅銀硫碳。','m|兩種元素符號第一個大寫字母相同時，如何區別？|附加一個小寫字母;改用中文名;加數字;加上標|0|例：鈣Ca、鉻Cr。','m|下列何者是化合物？|H₂;N₂;CO₂;Au|2|','m|關於元素與化合物，何者正確？|元素可用化學方法分解;化合物熔沸點不固定;化合物可用化學方法分解;元素由兩種以上元素組成|2|']],
+['6-2 生活中常見的元素',['f|常溫常壓下，唯一呈液態的金屬是[]。|汞','f|延展性最佳的金屬是[]。|金','f|導電性最好的金屬是[]。|銀','f|青銅是銅和[]的合金。|錫','f|唯一能導電的非金屬元素是[]（石墨的成分）。|碳','m|關於金屬與非金屬，何者錯誤？|石墨黑色、不具延展性但可導電;金屬都是固態且為熱電良導體;汞是常溫液態金屬;硫可製硫酸與黑火藥|1|汞是液態金屬。','m|比較金、銀、銅，何者正確？|導電性最好的是金;延展性最好的是銀;電線主要材料是銅;價格以銀最貴|2|','m|「真金不怕火煉」是因金的哪種特性？|產量豐富;延展性佳;導電導熱;性質安定|3|','m|鋁的表面形成緻密保護層，是因為易與什麼反應？|氧;氮;氫;氦|0|生成氧化鋁。','m|哪一種元素是半導體工業最重要的原料？|硫;矽;碳;汞|1|']],
+['6-3 原子結構',['f|道耳頓認為所有物質皆由不可分割的[]所組成。|原子','f|發現電子的科學家是[]。|湯姆森','f|發現質子的科學家是[]。|拉塞福','f|質量數＝質子數＋[]數。|中子','f|電中性原子的質子數等於[]數。|電子','m|下列何者不是道耳頓原子說的內容？|化學反應會生成新原子;物質由不可分割的原子組成;化合物由不同原子以簡單整數比組成;化學反應是原子重新排列|0|反應中原子不會消失、創造或改變。','m|鋰原子的原子序為3、質量數為7，它有幾個中子？|3;4;7;10|1|7－3＝4。','m|電中性原子含Z個質子、Y個中子、X個電子，何者正確？|X＝Y;Y＝Z;X＝Z;X＝Y＝Z|2|','m|¹⁴₆C、¹³₆C、¹²₆C三種碳原子，何者正確？|中子數不同;電子數不同;質量數相同;質子數不同|0|質子數相同（都是碳）。','m|電子的發現推翻了哪一種觀點？|原子不可被分割;原子帶正電;原子質量集中在核;元素會變成別種元素|0|']],
+['6-4 週期表',['f|週期表中橫列稱為[]，共有七個。|週期','f|週期表中縱行稱為[]，共分18個。|族','f|第1族又稱為[]金屬，如鋰、鈉、鉀。|鹼','f|第17族又稱為[]素，如氟、氯、溴、碘。|鹵','f|第18族又稱為[]氣，化學性質非常安定。|鈍','m|元素週期表是依元素的哪一種性質歸類？|常溫時的狀態;化學性質;密度大小;顏色|1|','m|關於週期表，何者正確？|共有9個族;共有16個週期;同週期元素化學性質相似;同族元素化學性質相似|3|','m|下列哪一個元素與鈣同一族？|鈉;金;鋇;銅|2|第2族鹼土金屬。','m|哪兩種元素必須儲存在礦物油中？|Na、Au;Na、Cu;Na、K;Au、Cu|2|鈉、鉀很活潑，會與水反應。','m|同一橫列由左而右依序為甲、乙、丙，何者原子序最大？|甲;乙;丙;無法確定|2|']],
+['6-5 分子與化學式',['f|分子是表現純物質特性的最小單位，大多由兩個以上[]結合而成。|原子','f|氧氣的化學式為[]。|O₂','f|水的化學式為[]。|H₂O','f|氯化鈉的化學式為[]。|NaCl','f|二氧化碳的化學式為[]。|CO₂','m|關於化學式的寫法，何者錯誤？|氧化物中的氧寫在右邊;金屬化合物中金屬寫右邊;原子團通常寫在右邊;有機物中碳排在最左邊|1|金屬寫在前面。','m|Na₂Cl、KNO₃、MnO₂、Ca₂CO₃、HO₂五個化學式中，寫錯的有幾個？|1個;2個;3個;4個|2|錯的是Na₂Cl、Ca₂CO₃、HO₂。','m|氫氧化鈉的化學式是？|NaOH;NaHO;HNaO;Na₂OH|0|','m|下列哪一物質不是元素？|水;氧;鈉;氦|0|','m|關於元素和化合物，何者錯誤？|元素有固定性質;化合物不能用物理方法分解;食鹽是化合物;化合物是混合物，故無一定性質|3|化合物是純物質。']]].forEach(function(s,i){D.push({g:GR[i<5?0:1],t:s[0],q:s[1].map(pz)})});
+var T=[{n:'',s:0},{n:'',s:0},{n:'',s:0},{n:'',s:0}],LIM=20,st='setup',sec=null,qs=[],qi=0,done={},rem=LIM,run=false,lk=[],bz=-1,fin=false,msg='',iv=null,L=['A','B','C','D'];
+function el(i){return document.getElementById(i)}
+function sb(){var mx=Math.max.apply(0,T.map(function(t){return t.s}));el('sb').innerHTML=st=='setup'?'':T.map(function(t,i){return '<div class="tm"><span>'+t.n+(t.s==mx&&mx>0?' 👑':'')+'</span><b>'+t.s+'</b></div>'}).join('')}
+function map(xy){var m='<svg viewBox="0 0 400 320" class="map" role="img" aria-label="東北亞示意圖"><rect width="400" height="320" fill="#cfe6f3"/><g fill="#e8dcb8" stroke="#8a7d5a" stroke-width="1.5"><polygon points="0,0 150,0 170,60 140,95 110,140 90,180 80,230 0,270"/><polygon points="140,95 185,100 192,135 178,195 150,212 128,185 118,150 110,140 120,100"/><polygon points="300,70 335,40 360,55 345,85 315,90"/><polygon points="255,235 270,215 285,190 295,160 310,130 330,100 340,115 325,160 315,195 295,225 270,245"/><polygon points="235,255 260,248 265,260 240,268"/><polygon points="195,255 220,250 228,275 205,290 190,275"/></g><text x="30" y="60" fill="#8a7d5a" font-size="14">中國・俄羅斯</text><text x="112" y="162" fill="#8a7d5a" font-size="11">朝鮮半島</text><text x="360" y="300" fill="#5b8fb0" font-size="10" text-anchor="end">示意圖，非精確比例</text><circle cx="'+xy[0]+'" cy="'+xy[1]+'" r="9" fill="#e03b2e" stroke="#fff" stroke-width="2"/><text x="'+xy[0]+'" y="'+(xy[1]+4)+'" fill="#fff" font-size="12" text-anchor="middle" font-weight="700">?</text></svg>';return m}
+var ok=[0,0,0,0],P={},H={},LIM=25,rem=LIM,run=false,iv=null;
+function stopT(){clearInterval(iv);run=false}
+function resetQ(){stopT();LIM=(qs[qi]&&qs[qi].s)||25;rem=LIM;fin=false;ok=T.map(function(){return 0})}
+function tile(i,t,n){return '<button class="tile'+(done[i]?' done':'')+'" onclick="go('+(typeof i=='number'?i:"'map'")+')"><small>'+(done[i]?'已完成 ✓':(P[i]?'進度 '+P[i]+' / '+n:n+' 題'))+'</small>'+t+'</button>'}
+function draw(){sb();var h='',q=qs[qi];
+if(st=='setup'){h='<div class="q"><div class="big">設定參賽同學</div>'+NM.map(function(n,i){return '<div class="row"><span>選手'+(i+1)+'</span><input class="nm" value="'+esc(n)+'" placeholder="輸入名字" maxlength="10" oninput="NM['+i+']=this.value"><button class="rm" onclick="rmS('+i+')" aria-label="刪除">✕</button></div>'}).join('')+'<button class="b alt" onclick="addS()">＋ 新增學生</button><button class="b" onclick="begin()">開始遊戲</button><p class="hint">可自由新增或刪除學生。玩法：老師按「開始」後倒數（一般 25 秒，部分計算題 30 秒），同學在小白板作答；時間到自動公布答案，老師勾選答對的同學，每人答對 +1 分。答錯或未作答不加分。</p></div>'}
+else if(st=='board'){GR.forEach(function(g){h+='<div class="grp" style="color:'+C[g]+'">'+g+'</div><div class="tiles">';D.forEach(function(d,i){if(d.g==g)h+=tile(i,d.t,d.q.length)});h+='</div>'});h+='<p><button class="b alt" onclick="location.reload()">全部重新開始（分數歸零）</button></p>'}
+else{var d=sec=='map'?{g:'地理',t:'東北亞填圖挑戰'}:D[sec];
+h='<div class="nav"><button class="b alt" onclick="home()">🏠 返回主頁</button><button class="b alt" '+(qi>0?'':'disabled')+' onclick="back()">↩ 退回上一題</button></div>';
+if(qi>=qs.length)h+='<div class="q"><div class="big">🎉 「'+d.t+'」已完成！</div><p class="hint">分數已保留。可退回上一題更正，或返回主頁選下一個小節。</p></div>';
+else{h+='<div class="q"><span class="tag" style="background:'+C[d.g]+'">'+d.g+'</span> <b>'+d.t+'</b> <span class="hint">第 '+(qi+1)+' / '+qs.length+' 題</span>';
+if(!fin)h+='<div class="bar"><i style="width:'+(rem/LIM*100)+'%"></i></div><div class="hint">'+(run?'剩餘 '+rem+' 秒':'準備好了再按開始')+'</div>';
+if(q.xy)h+=map(q.xy);
+h+='<div class="big">'+q.t.replace('[]','<span class="bl">'+(fin?q.a:'&nbsp;&nbsp;&nbsp;&nbsp;')+'</span>')+'</div>';
+if(q.k=='m')q.o.forEach(function(o,i){h+='<div class="op'+(fin&&i==q.c?' right':'')+'"><b>('+L[i]+')</b> '+o+'</div>'});
+if(!fin){h+=run?'<button class="b alt" onclick="reveal()">提早公布答案</button>':'<button class="b" onclick="start()">▶ 開始作答（'+LIM+' 秒）</button>'}
+else{if(q.n)h+='<div class="note">'+q.n+'</div>';
+h+='<div class="hint" style="margin-top:12px">點選答對的同學（每人 +1 分）：</div><div class="mk">'+T.map(function(t,i){return '<button class="'+(ok[i]?'on':'')+'" onclick="tgl('+i+')">'+t.n+(ok[i]?' ✓':'')+'</button>'}).join('')+'</div><button class="b" onclick="apply()">確認計分，'+(qi+1<qs.length?'下一題 →':'完成小節')+'</button>'}
+h+='</div>'}}
+el('main').innerHTML=h}
+var NM=['','','',''];
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function addS(){if(NM.length<40){NM.push('');draw()}}
+function rmS(i){if(NM.length>1){NM.splice(i,1);draw()}}
+function begin(){T=NM.map(function(n,i){return {n:n.trim()||('選手'+(i+1)),s:0}});st='board';resetQ();draw()}
+function go(i){sec=i;qs=i=='map'?MQ:D[i].q;qi=P[i]||0;resetQ();st='play';draw()}
+function home(){stopT();P[sec]=qi;resetQ();st='board';draw()}
+function start(){run=true;iv=setInterval(function(){rem--;if(rem<=0){rem=0;reveal()}else draw()},1000);draw()}
+function reveal(){stopT();fin=true;draw()}
+function tgl(i){ok[i]=ok[i]?0:1;draw()}
+function apply(){var a=ok.slice();T.forEach(function(t,i){t.s+=a[i]});(H[sec]=H[sec]||[])[qi]=a;qi++;P[sec]=qi;resetQ();if(qi>=qs.length)done[sec]=1;draw()}
+function back(){qi--;(H[sec][qi]||[]).forEach(function(v,i){T[i].s-=v});H[sec][qi]=null;P[sec]=qi;delete done[sec];resetQ();draw()}
+draw();
+</script></body></html>
