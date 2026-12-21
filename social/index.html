@@ -22,10 +22,10 @@ h1{font:900 clamp(24px,5vw,38px)/1.2 "Noto Serif TC",serif;margin:8px 0 2px}
 .tm:nth-child(1){border-top-color:#d9534f}.tm:nth-child(2){border-top-color:#e8a317}.tm:nth-child(3){border-top-color:#2a7f62}.tm:nth-child(4){border-top-color:#2b5fa8}
 .grp{margin:16px 0 6px;font:900 20px "Noto Serif TC",serif}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
-.tile{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;text-align:left;color:var(--ink);cursor:pointer;font:inherit}
+.tile{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;text-align:left;color:var(--ink);cursor:pointer;font:inherit;transition:opacity .2s,border-color .2s}
 .tile small{color:var(--mute);display:block}
-.tile.done{opacity:.45}
-.tile:hover{border-color:var(--ink)}
+.tile.done{opacity:.42;border-style:dashed}
+.tile.done:hover,.tile:hover{opacity:1;border-color:var(--ink);border-style:solid}
 .q{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:20px}
 .tag{display:inline-block;color:#fff;border-radius:99px;padding:2px 12px;font-size:14px;font-weight:700}
 .big{font:600 clamp(20px,3.6vw,28px)/1.6 "Noto Serif TC",serif;margin:14px 0}
@@ -45,23 +45,27 @@ button.b.alt{background:none;color:var(--ink);border:2px solid var(--line)}
 .row button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
 .row button.bad{background:var(--no);border-color:var(--no);color:#fff}
 .note{margin-top:12px;padding:10px 14px;border-left:5px solid var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent)}
-
+.hist{margin-top:16px;padding:12px 14px;border-left:5px solid var(--c);background:color-mix(in srgb,var(--c) 8%,transparent);border-radius:8px}
+.hist-item{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--card);padding:6px 10px;border-radius:8px;border:1px solid var(--line);margin-top:6px}
 .bar{height:10px;background:var(--line);border-radius:6px;margin:10px 0 2px;overflow:hidden}.bar i{display:block;height:100%;background:var(--h);transition:width 1s linear}
 .nm{flex:1;min-width:0;padding:8px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
 .tm span{display:block;font-weight:700}
 button.op{display:block;width:100%;text-align:left;background:none;color:var(--ink);font:inherit;cursor:pointer}button.op:disabled{cursor:default}
 .bzb{min-width:110px;font-weight:900!important}.bzb:not(:disabled){background:var(--c)!important;color:#fff!important;border-color:var(--c)!important}
 .map{width:100%;max-width:440px;display:block;border-radius:10px;margin:8px 0}
-.row button.tg{width:auto;padding:0 12px;white-space:nowrap}.op{background:none}.nav{display:flex;gap:8px;margin-bottom:10px}button:disabled{opacity:.4;cursor:default}.rm{width:38px!important;height:38px!important;font-size:15px!important}</style>
+.row button.tg{width:auto;padding:0 12px;white-space:nowrap}.op{background:none}.nav{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}button:disabled{opacity:.4;cursor:default}.rm{width:38px!important;height:38px!important;font-size:15px!important}</style>
 </head>
 <body>
 <div class="w">
 <h1>社會科搶答賽</h1>
-<p class="sub">八年級上學期・第5～6課｜每題 25 秒・時間到自動公布答案・答對 +1 分</p>
+<p class="sub">八年級上學期・第5～6課｜每題 25 秒・時間到自動公布答案・答對 +1 分（自動保留最高分與作答進度）</p>
 <div class="sb" id="sb"></div>
 <div id="main"></div>
 </div>
 <script>
+var STORAGE_KEY = 'progress_social_8a_56';      // 學生名字與最高分存檔
+var SEEN_KEY    = 'progress_social_8a_56_seen'; // 小節作答進度（刷淡）存檔
+
 var C={'歷史':'var(--h)','地理':'var(--g)','公民':'var(--c)'};
 var D=[
 {g:'歷史',t:'5-1 晚清以來的東西方接觸',f:'鴉片戰爭前，清廷限制外商，通商口岸只限於[]一地。',a:'廣州',m:'英國派遣使節團來華（因跪拜禮儀起爭議），背後的主要目的為何？',o:['提供多樣化的貿易選擇','打破中國天朝上國的心理','避免茶葉貿易帶來爭議','要求中國放寬貿易限制'],c:3,n:'通商限制→英國要求放寬貿易→輸出鴉片→鴉片戰爭，是一條因果線。'},
@@ -97,42 +101,116 @@ D.forEach(function(d,i){d.q=[{k:'f',t:d.f,a:d.a},{k:'m',t:d.m,o:d.o,c:d.c,n:d.n}
 var PL=[[['北海道',335,62],['本州',300,165],['四國',250,258],['九州',208,272]],[['長白山',165,98],['太白山脈',170,150],['富士山',304,205]],[['黃海',88,190],['日本海',235,130],['太平洋',365,235]]];
 var EX=[['','',''],['','','喜馬拉雅山'],['','','印度洋']];
 var MQ=[];PL.forEach(function(g,gi){var nm=g.map(function(x){return x[0]});if(gi)nm.push(EX[gi][2]);g.forEach(function(x,j){MQ.push({k:'m',t:'圖中紅點標示的是哪裡？',o:nm,c:j,xy:[x[1],x[2]],n:'東北亞填圖：'+x[0]})})});
-var T=[{n:'',s:0},{n:'',s:0},{n:'',s:0},{n:'',s:0}],LIM=20,st='setup',sec=null,qs=[],qi=0,done={},rem=LIM,run=false,lk=[],bz=-1,fin=false,msg='',iv=null,L=['A','B','C','D'];
+
+// 讀取與儲存 localStorage（學生最高分＋小節刷淡進度）
+function loadAll(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||{}}catch(e){return {}}}
+function saveStudent(name, score, unitTitle){
+  if(!name) return;
+  var all = loadAll();
+  var prev = all[name] || {bestScore:0, units:{}, updatedAt:''};
+  if(score >= prev.bestScore) prev.bestScore = score;
+  if(unitTitle) prev.units[unitTitle] = true;
+  prev.updatedAt = new Date().toLocaleDateString('zh-TW');
+  all[name] = prev;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+}
+function loadSeen(){try{return JSON.parse(localStorage.getItem(SEEN_KEY))||{}}catch(e){return {}}}
+function saveSeen(obj){localStorage.setItem(SEEN_KEY, JSON.stringify(obj))}
+function clearSeen(){
+  if(!confirm('確定要清除所有小節的「刷淡已完成」標記嗎？（不影響學生最高分紀錄）')) return;
+  localStorage.removeItem(SEEN_KEY);
+  done = {};
+  P = {};
+  draw();
+}
+function pickSavedName(name){
+  var idx = NM.findIndex(function(n){return !n.trim()});
+  if(idx !== -1) NM[idx] = name;
+  else if(NM.indexOf(name) === -1 && NM.length < 40) NM.push(name);
+  draw();
+}
+function delSavedName(name){
+  if(!confirm('確定要刪除「'+name+'」的歷史最高分紀錄嗎？')) return;
+  var all = loadAll();
+  delete all[name];
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+  draw();
+}
+
+var T=[{n:'',s:0},{n:'',s:0},{n:'',s:0},{n:'',s:0}],LIM=25,st='setup',sec=null,qs=[],qi=0,done=loadSeen(),rem=LIM,run=false,lk=[],bz=-1,fin=false,msg='',iv=null,L=['A','B','C','D'];
+var ok=[0,0,0,0],P={},H={},NM=['','','',''];
 function el(i){return document.getElementById(i)}
-function sb(){var mx=Math.max.apply(0,T.map(function(t){return t.s}));el('sb').innerHTML=st=='setup'?'':T.map(function(t,i){return '<div class="tm"><span>'+t.n+(t.s==mx&&mx>0?' 👑':'')+'</span><b>'+t.s+'</b></div>'}).join('')}
-function map(xy){var m='<svg viewBox="0 0 400 320" class="map" role="img" aria-label="東北亞示意圖"><rect width="400" height="320" fill="#cfe6f3"/><g fill="#e8dcb8" stroke="#8a7d5a" stroke-width="1.5"><polygon points="0,0 150,0 170,60 140,95 110,140 90,180 80,230 0,270"/><polygon points="140,95 185,100 192,135 178,195 150,212 128,185 118,150 110,140 120,100"/><polygon points="300,70 335,40 360,55 345,85 315,90"/><polygon points="255,235 270,215 285,190 295,160 310,130 330,100 340,115 325,160 315,195 295,225 270,245"/><polygon points="235,255 260,248 265,260 240,268"/><polygon points="195,255 220,250 228,275 205,290 190,275"/></g><text x="30" y="60" fill="#8a7d5a" font-size="14">中國・俄羅斯</text><text x="112" y="162" fill="#8a7d5a" font-size="11">朝鮮半島</text><text x="360" y="300" fill="#5b8fb0" font-size="10" text-anchor="end">示意圖，非精確比例</text><circle cx="'+xy[0]+'" cy="'+xy[1]+'" r="9" fill="#e03b2e" stroke="#fff" stroke-width="2"/><text x="'+xy[0]+'" y="'+(xy[1]+4)+'" fill="#fff" font-size="12" text-anchor="middle" font-weight="700">?</text></svg>';return m}
-var ok=[0,0,0,0],P={},H={},LIM=25,rem=LIM,run=false,iv=null;
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function sb(){
+  var all = loadAll();
+  var mx=Math.max.apply(0,T.map(function(t){return t.s}));
+  el('sb').innerHTML=st=='setup'?'':T.map(function(t){
+    var best = (all[t.n] && all[t.n].bestScore > t.s) ? all[t.n].bestScore : t.s;
+    return '<div class="tm"><span>'+esc(t.n)+(t.s==mx&&mx>0?' 👑':'')+'</span><b>'+t.s+'</b><div class="hint" style="font-size:12px">最高 '+best+'</div></div>';
+  }).join('');
+}
+function map(xy){return '<svg viewBox="0 0 400 320" class="map" role="img" aria-label="東北亞示意圖"><rect width="400" height="320" fill="#cfe6f3"/><g fill="#e8dcb8" stroke="#8a7d5a" stroke-width="1.5"><polygon points="0,0 150,0 170,60 140,95 110,140 90,180 80,230 0,270"/><polygon points="140,95 185,100 192,135 178,195 150,212 128,185 118,150 110,140 120,100"/><polygon points="300,70 335,40 360,55 345,85 315,90"/><polygon points="255,235 270,215 285,190 295,160 310,130 330,100 340,115 325,160 315,195 295,225 270,245"/><polygon points="235,255 260,248 265,260 240,268"/><polygon points="195,255 220,250 228,275 205,290 190,275"/></g><text x="30" y="60" fill="#8a7d5a" font-size="14">中國・俄羅斯</text><text x="112" y="162" fill="#8a7d5a" font-size="11">朝鮮半島</text><text x="360" y="300" fill="#5b8fb0" font-size="10" text-anchor="end">示意圖，非精確比例</text><circle cx="'+xy[0]+'" cy="'+xy[1]+'" r="9" fill="#e03b2e" stroke="#fff" stroke-width="2"/><text x="'+xy[0]+'" y="'+(xy[1]+4)+'" fill="#fff" font-size="12" text-anchor="middle" font-weight="700">?</text></svg>'}
 function stopT(){clearInterval(iv);run=false}
 function resetQ(){stopT();LIM=(qs[qi]&&qs[qi].s)||25;rem=LIM;fin=false;ok=T.map(function(){return 0})}
-function tile(i,t,n){return '<button class="tile'+(done[i]?' done':'')+'" onclick="go('+(typeof i=='number'?i:"'map'")+')"><small>'+(done[i]?'已完成 ✓':(P[i]?'進度 '+P[i]+' / '+n:n+' 題'))+'</small>'+t+'</button>'}
+function tile(i,t,n){return '<button class="tile'+(done[i]?' done':'')+'" onclick="go('+(typeof i=='number'?i:"'map'")+')"><small>'+(done[i]?'上次已完成 ✓（可再點選）':(P[i]?'進度 '+P[i]+' / '+n:n+' 題'))+'</small>'+t+'</button>'}
 function draw(){sb();var h='',q=qs[qi];
-if(st=='setup'){h='<div class="q"><div class="big">設定參賽同學</div>'+NM.map(function(n,i){return '<div class="row"><span>選手'+(i+1)+'</span><input class="nm" value="'+esc(n)+'" placeholder="輸入名字" maxlength="10" oninput="NM['+i+']=this.value"><button class="rm" onclick="rmS('+i+')" aria-label="刪除">✕</button></div>'}).join('')+'<button class="b alt" onclick="addS()">＋ 新增學生</button><button class="b" onclick="begin()">開始遊戲</button><p class="hint">可自由新增或刪除學生。玩法：老師按「開始」後倒數（一般 25 秒，部分計算題 30 秒），同學在小白板作答；時間到自動公布答案，老師勾選答對的同學，每人答對 +1 分。答錯或未作答不加分。</p></div>'}
-else if(st=='board'){['歷史','地理','公民'].forEach(function(g){h+='<div class="grp" style="color:'+C[g]+'">'+g+'</div><div class="tiles">';D.forEach(function(d,i){if(d.g==g)h+=tile(i,d.t,5)});if(g=='地理')h+=tile('map','🗺 東北亞填圖挑戰',10);h+='</div>'});h+='<p><button class="b alt" onclick="location.reload()">全部重新開始（分數歸零）</button></p>'}
-else{var d=sec=='map'?{g:'地理',t:'東北亞填圖挑戰'}:D[sec];
-h='<div class="nav"><button class="b alt" onclick="home()">🏠 返回主頁</button><button class="b alt" '+(qi>0?'':'disabled')+' onclick="back()">↩ 退回上一題</button></div>';
-if(qi>=qs.length)h+='<div class="q"><div class="big">🎉 「'+d.t+'」已完成！</div><p class="hint">分數已保留。可退回上一題更正，或返回主頁選下一個小節。</p></div>';
-else{h+='<div class="q"><span class="tag" style="background:'+C[d.g]+'">'+d.g+'</span> <b>'+d.t+'</b> <span class="hint">第 '+(qi+1)+' / '+qs.length+' 題</span>';
-if(!fin)h+='<div class="bar"><i style="width:'+(rem/LIM*100)+'%"></i></div><div class="hint">'+(run?'剩餘 '+rem+' 秒':'準備好了再按開始')+'</div>';
-if(q.xy)h+=map(q.xy);
-h+='<div class="big">'+q.t.replace('[]','<span class="bl">'+(fin?q.a:'&nbsp;&nbsp;&nbsp;&nbsp;')+'</span>')+'</div>';
-if(q.k=='m')q.o.forEach(function(o,i){h+='<div class="op'+(fin&&i==q.c?' right':'')+'"><b>('+L[i]+')</b> '+o+'</div>'});
-if(!fin){h+=run?'<button class="b alt" onclick="reveal()">提早公布答案</button>':'<button class="b" onclick="start()">▶ 開始作答（'+LIM+' 秒）</button>'}
-else{if(q.n)h+='<div class="note">'+q.n+'</div>';
-h+='<div class="hint" style="margin-top:12px">點選答對的同學（每人 +1 分）：</div><div class="mk">'+T.map(function(t,i){return '<button class="'+(ok[i]?'on':'')+'" onclick="tgl('+i+')">'+t.n+(ok[i]?' ✓':'')+'</button>'}).join('')+'</div><button class="b" onclick="apply()">確認計分，'+(qi+1<qs.length?'下一題 →':'完成小節')+'</button>'}
-h+='</div>'}}
+if(st=='setup'){
+  h='<div class="q"><div class="big">設定參賽同學</div>'+NM.map(function(n,i){return '<div class="row"><span>選手'+(i+1)+'</span><input class="nm" value="'+esc(n)+'" placeholder="輸入名字" maxlength="10" oninput="NM['+i+']=this.value"><button class="rm" onclick="rmS('+i+')" aria-label="刪除">✕</button></div>'}).join('')+'<button class="b alt" onclick="addS()">＋ 新增學生</button><button class="b" onclick="begin()">開始遊戲</button><p class="hint">可自由新增或刪除學生。已作答過的小節會自動刷淡顯示（仍可點選複習），並在同一台裝置自動保留每位學生的最高分。</p>';
+  var all=loadAll(), names=Object.keys(all);
+  if(names.length>0){
+    h+='<div class="hist"><b>歷史紀錄（同一台裝置，保留最高分）</b>';
+    names.sort(function(a,b){return (all[b].bestScore||0)-(all[a].bestScore||0)}).forEach(function(nm){
+      var rec=all[nm], uList=Object.keys(rec.units||{});
+      h+='<div class="hist-item"><div><b>'+esc(nm)+'</b> 最高分：<b style="color:var(--h)">'+rec.bestScore+'</b><div class="hint" style="margin:0">'+(uList.length?'已完成：'+esc(uList.join('、')):'尚無完成單元')+'（'+esc(rec.updatedAt||'')+'）</div></div><div style="display:flex;gap:4px"><button class="b alt" style="margin:0;padding:4px 10px;font-size:13px" onclick="pickSavedName(\''+esc(nm).replace(/'/g,"\\'")+'\')">＋ 加入名單</button><button class="rm" style="width:30px;height:30px;font-size:12px" onclick="delSavedName(\''+esc(nm).replace(/'/g,"\\'")+'\')" title="刪除紀錄">✕</button></div></div>';
+    });
+    h+='</div>';
+  }
+  h+='</div>';
+}
+else if(st=='board'){
+  ['歷史','地理','公民'].forEach(function(g){h+='<div class="grp" style="color:'+C[g]+'">'+g+'</div><div class="tiles">';D.forEach(function(d,i){if(d.g==g)h+=tile(i,d.t,5)});if(g=='地理')h+=tile('map','🗺 東北亞填圖挑戰',10);h+='</div>'});
+  h+='<p style="margin-top:16px"><button class="b alt" onclick="st=\'setup\';draw()">↩ 回到名單設定</button><button class="b alt" onclick="clearSeen()">重設小節進度（清除刷淡）</button><button class="b alt" onclick="location.reload()">本次分數歸零重來</button></p>';
+}
+else{
+  var d=sec=='map'?{g:'地理',t:'東北亞填圖挑戰'}:D[sec];
+  h='<div class="nav"><button class="b alt" onclick="home()">🏠 返回主頁</button><button class="b alt" '+(qi>0?'':'disabled')+' onclick="back()">↩ 退回上一題</button></div>';
+  if(qi>=qs.length)h+='<div class="q"><div class="big">🎉 「'+d.t+'」已完成！</div><p class="hint">最高分與小節進度已自動存檔。可退回上一題更正，或返回主頁選下一個小節。</p></div>';
+  else{
+    h+='<div class="q"><span class="tag" style="background:'+C[d.g]+'">'+d.g+'</span> <b>'+d.t+'</b> <span class="hint">第 '+(qi+1)+' / '+qs.length+' 題</span>';
+    if(!fin)h+='<div class="bar"><i style="width:'+(rem/LIM*100)+'%"></i></div><div class="hint">'+(run?'剩餘 '+rem+' 秒':'準備好了再按開始')+'</div>';
+    if(q.xy)h+=map(q.xy);
+    h+='<div class="big">'+q.t.replace('[]','<span class="bl">'+(fin?q.a:'&nbsp;&nbsp;&nbsp;&nbsp;')+'</span>')+'</div>';
+    if(q.k=='m')q.o.forEach(function(o,i){h+='<div class="op'+(fin&&i==q.c?' right':'')+'"><b>('+L[i]+')</b> '+o+'</div>'});
+    if(!fin){h+=run?'<button class="b alt" onclick="reveal()">提早公布答案</button>':'<button class="b" onclick="start()">▶ 開始作答（'+LIM+' 秒）</button>'}
+    else{
+      if(q.n)h+='<div class="note">'+q.n+'</div>';
+      h+='<div class="hint" style="margin-top:12px">點選答對的同學（每人 +1 分，自動更新最高分）：</div><div class="mk">'+T.map(function(t,i){return '<button class="'+(ok[i]?'on':'')+'" onclick="tgl('+i+')">'+esc(t.n)+(ok[i]?' ✓':'')+'</button>'}).join('')+'</div><button class="b" onclick="apply()">確認計分，'+(qi+1<qs.length?'下一題 →':'完成小節')+'</button>';
+    }
+    h+='</div>';
+  }
+}
 el('main').innerHTML=h}
-var NM=['','','',''];
-function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function addS(){if(NM.length<40){NM.push('');draw()}}
 function rmS(i){if(NM.length>1){NM.splice(i,1);draw()}}
-function begin(){T=NM.map(function(n,i){return {n:n.trim()||('選手'+(i+1)),s:0}});st='board';resetQ();draw()}
-function go(i){sec=i;qs=i=='map'?MQ:D[i].q;qi=P[i]||0;resetQ();st='play';draw()}
+function begin(){T=NM.map(function(n,i){return {n:n.trim()||('選手'+(i+1)),s:0}});done=loadSeen();st='board';resetQ();draw()}
+function go(i){sec=i;qs=i=='map'?MQ:D[i].q;qi=P[i]||0;if(qi>=qs.length)qi=0;resetQ();st='play';draw()}
 function home(){stopT();P[sec]=qi;resetQ();st='board';draw()}
 function start(){run=true;iv=setInterval(function(){rem--;if(rem<=0){rem=0;reveal()}else draw()},1000);draw()}
 function reveal(){stopT();fin=true;draw()}
 function tgl(i){ok[i]=ok[i]?0:1;draw()}
-function apply(){var a=ok.slice();T.forEach(function(t,i){t.s+=a[i]});(H[sec]=H[sec]||[])[qi]=a;qi++;P[sec]=qi;resetQ();if(qi>=qs.length)done[sec]=1;draw()}
-function back(){qi--;(H[sec][qi]||[]).forEach(function(v,i){T[i].s-=v});H[sec][qi]=null;P[sec]=qi;delete done[sec];resetQ();draw()}
+function apply(){
+  var a=ok.slice();
+  var d=sec=='map'?{t:'東北亞填圖挑戰'}:D[sec];
+  T.forEach(function(t,i){
+    t.s+=a[i];
+    saveStudent(t.n, t.s, a[i]?d.t:'');
+  });
+  (H[sec]=H[sec]||[])[qi]=a;
+  qi++;P[sec]=qi;resetQ();
+  if(qi>=qs.length){done[sec]=1;saveSeen(done)}
+  draw();
+}
+function back(){qi--;(H[sec][qi]||[]).forEach(function(v,i){T[i].s-=v});H[sec][qi]=null;P[sec]=qi;resetQ();draw()}
 draw();
 </script>
 <!-- 懸浮回首頁按鈕 -->
