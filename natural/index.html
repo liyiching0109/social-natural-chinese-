@@ -22,10 +22,10 @@ h1{font:900 clamp(24px,5vw,38px)/1.2 "Noto Serif TC",serif;margin:8px 0 2px}
 .tm:nth-child(1){border-top-color:#d9534f}.tm:nth-child(2){border-top-color:#e8a317}.tm:nth-child(3){border-top-color:#2a7f62}.tm:nth-child(4){border-top-color:#2b5fa8}
 .grp{margin:16px 0 6px;font:900 20px "Noto Serif TC",serif}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
-.tile{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;text-align:left;color:var(--ink);cursor:pointer;font:inherit}
+.tile{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;text-align:left;color:var(--ink);cursor:pointer;font:inherit;transition:opacity .2s,border-color .2s}
 .tile small{color:var(--mute);display:block}
-.tile.done{opacity:.45}
-.tile:hover{border-color:var(--ink)}
+.tile.done{opacity:.42;border-style:dashed}
+.tile.done:hover,.tile:hover{opacity:1;border-color:var(--ink);border-style:solid}
 .q{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:20px}
 .tag{display:inline-block;color:#fff;border-radius:99px;padding:2px 12px;font-size:14px;font-weight:700}
 .big{font:600 clamp(20px,3.6vw,28px)/1.6 "Noto Serif TC",serif;margin:14px 0}
@@ -45,23 +45,27 @@ button.b.alt{background:none;color:var(--ink);border:2px solid var(--line)}
 .row button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
 .row button.bad{background:var(--no);border-color:var(--no);color:#fff}
 .note{margin-top:12px;padding:10px 14px;border-left:5px solid var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent)}
-
+.hist{margin-top:16px;padding:12px 14px;border-left:5px solid var(--c);background:color-mix(in srgb,var(--c) 8%,transparent);border-radius:8px}
+.hist-item{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--card);padding:6px 10px;border-radius:8px;border:1px solid var(--line);margin-top:6px}
 .bar{height:10px;background:var(--line);border-radius:6px;margin:10px 0 2px;overflow:hidden}.bar i{display:block;height:100%;background:var(--h);transition:width 1s linear}
 .nm{flex:1;min-width:0;padding:8px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
 .tm span{display:block;font-weight:700}
 button.op{display:block;width:100%;text-align:left;background:none;color:var(--ink);font:inherit;cursor:pointer}button.op:disabled{cursor:default}
 .bzb{min-width:110px;font-weight:900!important}.bzb:not(:disabled){background:var(--c)!important;color:#fff!important;border-color:var(--c)!important}
 .map{width:100%;max-width:440px;display:block;border-radius:10px;margin:8px 0}
-.row button.tg{width:auto;padding:0 12px;white-space:nowrap}.op{background:none}.nav{display:flex;gap:8px;margin-bottom:10px}button:disabled{opacity:.4;cursor:default}.rm{width:38px!important;height:38px!important;font-size:15px!important}</style>
+.row button.tg{width:auto;padding:0 12px;white-space:nowrap}.op{background:none}.nav{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}button:disabled{opacity:.4;cursor:default}.rm{width:38px!important;height:38px!important;font-size:15px!important}</style>
 </head>
 <body>
 <div class="w">
 <h1>自然科搶答賽</h1>
-<p class="sub">翰林版 8上・第5～6章｜每小節 5 題填空＋5 題選擇・每題 25 秒・答對 +1 分</p>
+<p class="sub">翰林版 8上・第5～6章｜每小節 5 題填空＋5 題選擇・每題 25 秒・答對 +1 分（自動保留最高分與作答進度）</p>
 <div class="sb" id="sb"></div>
 <div id="main"></div>
 </div>
 <script>
+var STORAGE_KEY = 'progress_natural_8a_56';      // 學生名字與最高分存檔
+var SEEN_KEY    = 'progress_natural_8a_56_seen'; // 小節作答進度（刷淡）存檔
+
 var C={'第5章 溫度與熱':'var(--h)','第6章 物質的基本結構':'var(--c)'},GR=Object.keys(C),D=[],MQ=[];
 function pz(s){var p=s.split('|');return p[0]=='f'?{k:'f',t:p[1],a:p[2]}:{k:'m',t:p[1],o:p[2].split(';'),c:+p[3],n:p[4]||'',s:+p[5]||0}}
 [['5-1 溫度與溫度計',['f|溫度是描述物體[]程度的物理量。|冷熱','f|溫度計是利用物質[]的特性製成的。|熱脹冷縮','f|攝氏溫標在1大氣壓下，水的沸點定為[]℃。|100','f|酒精溫度計具有低[]點的特性，可測低溫。|凝固','f|水銀溫度計具有高[]點的特性，測量範圍較廣。|沸','m|冬天校準的直尺，夏天量原子筆得12.3cm，實際長度為何？|大於12.3cm;小於12.3cm;等於12.3cm;不一定|0|直尺夏天膨脹、刻度變寬，量到的數字偏小。','m|欲測量約－10℃至85℃的液體，應選哪種液體製作溫度計？（水：0～100℃，水銀：－37～357℃，酒精：－114～78℃）|水;水銀;酒精;水銀和酒精|1|熔點要低於－10℃，沸點要高於85℃。','m|自製溫度計想讓每一格代表更小的溫度，應如何做？|使用較細的玻璃管;換成較不易膨脹的液體;瓶外液體裝少一點;改變泡入的水溫|0|玻璃管愈細，液面高度變化愈明顯。','m|攝氏溫標把水的凝固點與沸點之間平均劃分成幾等分？|10;50;100;180|2|','m|歷史上第一個制定的溫標是？|攝氏溫標;華氏溫標;凱氏溫標;絕對溫標|1|']],
@@ -74,42 +78,114 @@ function pz(s){var p=s.split('|');return p[0]=='f'?{k:'f',t:p[1],a:p[2]}:{k:'m',
 ['6-3 原子結構',['f|道耳頓認為所有物質皆由不可分割的[]所組成。|原子','f|發現電子的科學家是[]。|湯姆森','f|發現質子的科學家是[]。|拉塞福','f|質量數＝質子數＋[]數。|中子','f|電中性原子的質子數等於[]數。|電子','m|下列何者不是道耳頓原子說的內容？|化學反應會生成新原子;物質由不可分割的原子組成;化合物由不同原子以簡單整數比組成;化學反應是原子重新排列|0|反應中原子不會消失、創造或改變。','m|鋰原子的原子序為3、質量數為7，它有幾個中子？|3;4;7;10|1|7－3＝4。','m|電中性原子含Z個質子、Y個中子、X個電子，何者正確？|X＝Y;Y＝Z;X＝Z;X＝Y＝Z|2|','m|¹⁴₆C、¹³₆C、¹²₆C三種碳原子，何者正確？|中子數不同;電子數不同;質量數相同;質子數不同|0|質子數相同（都是碳）。','m|電子的發現推翻了哪一種觀點？|原子不可被分割;原子帶正電;原子質量集中在核;元素會變成別種元素|0|']],
 ['6-4 週期表',['f|週期表中橫列稱為[]，共有七個。|週期','f|週期表中縱行稱為[]，共分18個。|族','f|第1族又稱為[]金屬，如鋰、鈉、鉀。|鹼','f|第17族又稱為[]素，如氟、氯、溴、碘。|鹵','f|第18族又稱為[]氣，化學性質非常安定。|鈍','m|元素週期表是依元素的哪一種性質歸類？|常溫時的狀態;化學性質;密度大小;顏色|1|','m|關於週期表，何者正確？|共有9個族;共有16個週期;同週期元素化學性質相似;同族元素化學性質相似|3|','m|下列哪一個元素與鈣同一族？|鈉;金;鋇;銅|2|第2族鹼土金屬。','m|哪兩種元素必須儲存在礦物油中？|Na、Au;Na、Cu;Na、K;Au、Cu|2|鈉、鉀很活潑，會與水反應。','m|同一橫列由左而右依序為甲、乙、丙，何者原子序最大？|甲;乙;丙;無法確定|2|']],
 ['6-5 分子與化學式',['f|分子是表現純物質特性的最小單位，大多由兩個以上[]結合而成。|原子','f|氧氣的化學式為[]。|O₂','f|水的化學式為[]。|H₂O','f|氯化鈉的化學式為[]。|NaCl','f|二氧化碳的化學式為[]。|CO₂','m|關於化學式的寫法，何者錯誤？|氧化物中的氧寫在右邊;金屬化合物中金屬寫右邊;原子團通常寫在右邊;有機物中碳排在最左邊|1|金屬寫在前面。','m|Na₂Cl、KNO₃、MnO₂、Ca₂CO₃、HO₂五個化學式中，寫錯的有幾個？|1個;2個;3個;4個|2|錯的是Na₂Cl、Ca₂CO₃、HO₂。','m|氫氧化鈉的化學式是？|NaOH;NaHO;HNaO;Na₂OH|0|','m|下列哪一物質不是元素？|水;氧;鈉;氦|0|','m|關於元素和化合物，何者錯誤？|元素有固定性質;化合物不能用物理方法分解;食鹽是化合物;化合物是混合物，故無一定性質|3|化合物是純物質。']]].forEach(function(s,i){D.push({g:GR[i<5?0:1],t:s[0],q:s[1].map(pz)})});
-var T=[{n:'',s:0},{n:'',s:0},{n:'',s:0},{n:'',s:0}],LIM=20,st='setup',sec=null,qs=[],qi=0,done={},rem=LIM,run=false,lk=[],bz=-1,fin=false,msg='',iv=null,L=['A','B','C','D'];
+
+// 讀取與儲存 localStorage（學生最高分＋小節刷淡進度）
+function loadAll(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||{}}catch(e){return {}}}
+function saveStudent(name, score, unitTitle){
+  if(!name) return;
+  var all = loadAll();
+  var prev = all[name] || {bestScore:0, units:{}, updatedAt:''};
+  if(score >= prev.bestScore) prev.bestScore = score;
+  if(unitTitle) prev.units[unitTitle] = true;
+  prev.updatedAt = new Date().toLocaleDateString('zh-TW');
+  all[name] = prev;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+}
+function loadSeen(){try{return JSON.parse(localStorage.getItem(SEEN_KEY))||{}}catch(e){return {}}}
+function saveSeen(obj){localStorage.setItem(SEEN_KEY, JSON.stringify(obj))}
+function clearSeen(){
+  if(!confirm('確定要清除所有小節的「刷淡已完成」標記嗎？（不影響學生最高分紀錄）')) return;
+  localStorage.removeItem(SEEN_KEY);
+  done = {};
+  P = {};
+  draw();
+}
+function pickSavedName(name){
+  var idx = NM.findIndex(function(n){return !n.trim()});
+  if(idx !== -1) NM[idx] = name;
+  else if(NM.indexOf(name) === -1 && NM.length < 40) NM.push(name);
+  draw();
+}
+function delSavedName(name){
+  if(!confirm('確定要刪除「'+name+'」的歷史最高分紀錄嗎？')) return;
+  var all = loadAll();
+  delete all[name];
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+  draw();
+}
+
+var T=[{n:'',s:0},{n:'',s:0},{n:'',s:0},{n:'',s:0}],LIM=25,st='setup',sec=null,qs=[],qi=0,done=loadSeen(),rem=LIM,run=false,lk=[],bz=-1,fin=false,msg='',iv=null,L=['A','B','C','D'];
+var ok=[0,0,0,0],P={},H={},NM=['','','',''];
 function el(i){return document.getElementById(i)}
-function sb(){var mx=Math.max.apply(0,T.map(function(t){return t.s}));el('sb').innerHTML=st=='setup'?'':T.map(function(t,i){return '<div class="tm"><span>'+t.n+(t.s==mx&&mx>0?' 👑':'')+'</span><b>'+t.s+'</b></div>'}).join('')}
-function map(xy){var m='<svg viewBox="0 0 400 320" class="map" role="img" aria-label="東北亞示意圖"><rect width="400" height="320" fill="#cfe6f3"/><g fill="#e8dcb8" stroke="#8a7d5a" stroke-width="1.5"><polygon points="0,0 150,0 170,60 140,95 110,140 90,180 80,230 0,270"/><polygon points="140,95 185,100 192,135 178,195 150,212 128,185 118,150 110,140 120,100"/><polygon points="300,70 335,40 360,55 345,85 315,90"/><polygon points="255,235 270,215 285,190 295,160 310,130 330,100 340,115 325,160 315,195 295,225 270,245"/><polygon points="235,255 260,248 265,260 240,268"/><polygon points="195,255 220,250 228,275 205,290 190,275"/></g><text x="30" y="60" fill="#8a7d5a" font-size="14">中國・俄羅斯</text><text x="112" y="162" fill="#8a7d5a" font-size="11">朝鮮半島</text><text x="360" y="300" fill="#5b8fb0" font-size="10" text-anchor="end">示意圖，非精確比例</text><circle cx="'+xy[0]+'" cy="'+xy[1]+'" r="9" fill="#e03b2e" stroke="#fff" stroke-width="2"/><text x="'+xy[0]+'" y="'+(xy[1]+4)+'" fill="#fff" font-size="12" text-anchor="middle" font-weight="700">?</text></svg>';return m}
-var ok=[0,0,0,0],P={},H={},LIM=25,rem=LIM,run=false,iv=null;
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function sb(){
+  var all = loadAll();
+  var mx=Math.max.apply(0,T.map(function(t){return t.s}));
+  el('sb').innerHTML=st=='setup'?'':T.map(function(t){
+    var best = (all[t.n] && all[t.n].bestScore > t.s) ? all[t.n].bestScore : t.s;
+    return '<div class="tm"><span>'+esc(t.n)+(t.s==mx&&mx>0?' 👑':'')+'</span><b>'+t.s+'</b><div class="hint" style="font-size:12px">最高 '+best+'</div></div>';
+  }).join('');
+}
 function stopT(){clearInterval(iv);run=false}
 function resetQ(){stopT();LIM=(qs[qi]&&qs[qi].s)||25;rem=LIM;fin=false;ok=T.map(function(){return 0})}
-function tile(i,t,n){return '<button class="tile'+(done[i]?' done':'')+'" onclick="go('+(typeof i=='number'?i:"'map'")+')"><small>'+(done[i]?'已完成 ✓':(P[i]?'進度 '+P[i]+' / '+n:n+' 題'))+'</small>'+t+'</button>'}
+function tile(i,t,n){return '<button class="tile'+(done[i]?' done':'')+'" onclick="go('+(typeof i=='number'?i:"'map'")+')"><small>'+(done[i]?'上次已完成 ✓（可再點選）':(P[i]?'進度 '+P[i]+' / '+n:n+' 題'))+'</small>'+t+'</button>'}
 function draw(){sb();var h='',q=qs[qi];
-if(st=='setup'){h='<div class="q"><div class="big">設定參賽同學</div>'+NM.map(function(n,i){return '<div class="row"><span>選手'+(i+1)+'</span><input class="nm" value="'+esc(n)+'" placeholder="輸入名字" maxlength="10" oninput="NM['+i+']=this.value"><button class="rm" onclick="rmS('+i+')" aria-label="刪除">✕</button></div>'}).join('')+'<button class="b alt" onclick="addS()">＋ 新增學生</button><button class="b" onclick="begin()">開始遊戲</button><p class="hint">可自由新增或刪除學生。玩法：老師按「開始」後倒數（一般 25 秒，部分計算題 30 秒），同學在小白板作答；時間到自動公布答案，老師勾選答對的同學，每人答對 +1 分。答錯或未作答不加分。</p></div>'}
-else if(st=='board'){GR.forEach(function(g){h+='<div class="grp" style="color:'+C[g]+'">'+g+'</div><div class="tiles">';D.forEach(function(d,i){if(d.g==g)h+=tile(i,d.t,d.q.length)});h+='</div>'});h+='<p><button class="b alt" onclick="location.reload()">全部重新開始（分數歸零）</button></p>'}
-else{var d=sec=='map'?{g:'地理',t:'東北亞填圖挑戰'}:D[sec];
-h='<div class="nav"><button class="b alt" onclick="home()">🏠 返回主頁</button><button class="b alt" '+(qi>0?'':'disabled')+' onclick="back()">↩ 退回上一題</button></div>';
-if(qi>=qs.length)h+='<div class="q"><div class="big">🎉 「'+d.t+'」已完成！</div><p class="hint">分數已保留。可退回上一題更正，或返回主頁選下一個小節。</p></div>';
-else{h+='<div class="q"><span class="tag" style="background:'+C[d.g]+'">'+d.g+'</span> <b>'+d.t+'</b> <span class="hint">第 '+(qi+1)+' / '+qs.length+' 題</span>';
-if(!fin)h+='<div class="bar"><i style="width:'+(rem/LIM*100)+'%"></i></div><div class="hint">'+(run?'剩餘 '+rem+' 秒':'準備好了再按開始')+'</div>';
-if(q.xy)h+=map(q.xy);
-h+='<div class="big">'+q.t.replace('[]','<span class="bl">'+(fin?q.a:'&nbsp;&nbsp;&nbsp;&nbsp;')+'</span>')+'</div>';
-if(q.k=='m')q.o.forEach(function(o,i){h+='<div class="op'+(fin&&i==q.c?' right':'')+'"><b>('+L[i]+')</b> '+o+'</div>'});
-if(!fin){h+=run?'<button class="b alt" onclick="reveal()">提早公布答案</button>':'<button class="b" onclick="start()">▶ 開始作答（'+LIM+' 秒）</button>'}
-else{if(q.n)h+='<div class="note">'+q.n+'</div>';
-h+='<div class="hint" style="margin-top:12px">點選答對的同學（每人 +1 分）：</div><div class="mk">'+T.map(function(t,i){return '<button class="'+(ok[i]?'on':'')+'" onclick="tgl('+i+')">'+t.n+(ok[i]?' ✓':'')+'</button>'}).join('')+'</div><button class="b" onclick="apply()">確認計分，'+(qi+1<qs.length?'下一題 →':'完成小節')+'</button>'}
-h+='</div>'}}
+if(st=='setup'){
+  h='<div class="q"><div class="big">設定參賽同學</div>'+NM.map(function(n,i){return '<div class="row"><span>選手'+(i+1)+'</span><input class="nm" value="'+esc(n)+'" placeholder="輸入名字" maxlength="10" oninput="NM['+i+']=this.value"><button class="rm" onclick="rmS('+i+')" aria-label="刪除">✕</button></div>'}).join('')+'<button class="b alt" onclick="addS()">＋ 新增學生</button><button class="b" onclick="begin()">開始遊戲</button><p class="hint">可自由新增或刪除學生。已作答過的小節會自動刷淡顯示（仍可點選複習），並在同一台裝置自動保留每位學生的最高分。</p>';
+  var all=loadAll(), names=Object.keys(all);
+  if(names.length>0){
+    h+='<div class="hist"><b>歷史紀錄（同一台裝置，保留最高分）</b>';
+    names.sort(function(a,b){return (all[b].bestScore||0)-(all[a].bestScore||0)}).forEach(function(nm){
+      var rec=all[nm], uList=Object.keys(rec.units||{});
+      h+='<div class="hist-item"><div><b>'+esc(nm)+'</b> 最高分：<b style="color:var(--h)">'+rec.bestScore+'</b><div class="hint" style="margin:0">'+(uList.length?'已完成：'+esc(uList.join('、')):'尚無完成單元')+'（'+esc(rec.updatedAt||'')+'）</div></div><div style="display:flex;gap:4px"><button class="b alt" style="margin:0;padding:4px 10px;font-size:13px" onclick="pickSavedName(\''+esc(nm).replace(/'/g,"\\'")+'\')">＋ 加入名單</button><button class="rm" style="width:30px;height:30px;font-size:12px" onclick="delSavedName(\''+esc(nm).replace(/'/g,"\\'")+'\')" title="刪除紀錄">✕</button></div></div>';
+    });
+    h+='</div>';
+  }
+  h+='</div>';
+}
+else if(st=='board'){
+  GR.forEach(function(g){h+='<div class="grp" style="color:'+C[g]+'">'+g+'</div><div class="tiles">';D.forEach(function(d,i){if(d.g==g)h+=tile(i,d.t,d.q.length)});h+='</div>'});
+  h+='<p style="margin-top:16px"><button class="b alt" onclick="st=\'setup\';draw()">↩ 回到名單設定</button><button class="b alt" onclick="clearSeen()">重設小節進度（清除刷淡）</button><button class="b alt" onclick="location.reload()">本次分數歸零重來</button></p>';
+}
+else{
+  var d=D[sec];
+  h='<div class="nav"><button class="b alt" onclick="home()">🏠 返回主頁</button><button class="b alt" '+(qi>0?'':'disabled')+' onclick="back()">↩ 退回上一題</button></div>';
+  if(qi>=qs.length)h+='<div class="q"><div class="big">🎉 「'+d.t+'」已完成！</div><p class="hint">最高分與小節進度已自動存檔。可退回上一題更正，或返回主頁選下一個小節。</p></div>';
+  else{
+    h+='<div class="q"><span class="tag" style="background:'+C[d.g]+'">'+d.g+'</span> <b>'+d.t+'</b> <span class="hint">第 '+(qi+1)+' / '+qs.length+' 題</span>';
+    if(!fin)h+='<div class="bar"><i style="width:'+(rem/LIM*100)+'%"></i></div><div class="hint">'+(run?'剩餘 '+rem+' 秒':'準備好了再按開始')+'</div>';
+    h+='<div class="big">'+q.t.replace('[]','<span class="bl">'+(fin?q.a:'&nbsp;&nbsp;&nbsp;&nbsp;')+'</span>')+'</div>';
+    if(q.k=='m')q.o.forEach(function(o,i){h+='<div class="op'+(fin&&i==q.c?' right':'')+'"><b>('+L[i]+')</b> '+o+'</div>'});
+    if(!fin){h+=run?'<button class="b alt" onclick="reveal()">提早公布答案</button>':'<button class="b" onclick="start()">▶ 開始作答（'+LIM+' 秒）</button>'}
+    else{
+      if(q.n)h+='<div class="note">'+q.n+'</div>';
+      h+='<div class="hint" style="margin-top:12px">點選答對的同學（每人 +1 分，自動更新最高分）：</div><div class="mk">'+T.map(function(t,i){return '<button class="'+(ok[i]?'on':'')+'" onclick="tgl('+i+')">'+esc(t.n)+(ok[i]?' ✓':'')+'</button>'}).join('')+'</div><button class="b" onclick="apply()">確認計分，'+(qi+1<qs.length?'下一題 →':'完成小節')+'</button>';
+    }
+    h+='</div>';
+  }
+}
 el('main').innerHTML=h}
-var NM=['','','',''];
-function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function addS(){if(NM.length<40){NM.push('');draw()}}
 function rmS(i){if(NM.length>1){NM.splice(i,1);draw()}}
-function begin(){T=NM.map(function(n,i){return {n:n.trim()||('選手'+(i+1)),s:0}});st='board';resetQ();draw()}
-function go(i){sec=i;qs=i=='map'?MQ:D[i].q;qi=P[i]||0;resetQ();st='play';draw()}
+function begin(){T=NM.map(function(n,i){return {n:n.trim()||('選手'+(i+1)),s:0}});done=loadSeen();st='board';resetQ();draw()}
+function go(i){sec=i;qs=D[i].q;qi=P[i]||0;if(qi>=qs.length)qi=0;resetQ();st='play';draw()}
 function home(){stopT();P[sec]=qi;resetQ();st='board';draw()}
 function start(){run=true;iv=setInterval(function(){rem--;if(rem<=0){rem=0;reveal()}else draw()},1000);draw()}
 function reveal(){stopT();fin=true;draw()}
 function tgl(i){ok[i]=ok[i]?0:1;draw()}
-function apply(){var a=ok.slice();T.forEach(function(t,i){t.s+=a[i]});(H[sec]=H[sec]||[])[qi]=a;qi++;P[sec]=qi;resetQ();if(qi>=qs.length)done[sec]=1;draw()}
-function back(){qi--;(H[sec][qi]||[]).forEach(function(v,i){T[i].s-=v});H[sec][qi]=null;P[sec]=qi;delete done[sec];resetQ();draw()}
+function apply(){
+  var a=ok.slice();
+  var d=D[sec];
+  T.forEach(function(t,i){
+    t.s+=a[i];
+    saveStudent(t.n, t.s, a[i]?d.t:'');
+  });
+  (H[sec]=H[sec]||[])[qi]=a;
+  qi++;P[sec]=qi;resetQ();
+  if(qi>=qs.length){done[sec]=1;saveSeen(done)}
+  draw();
+}
+function back(){qi--;(H[sec][qi]||[]).forEach(function(v,i){T[i].s-=v});H[sec][qi]=null;P[sec]=qi;resetQ();draw()}
 draw();
 </script>
 <!-- 懸浮回首頁按鈕 -->
